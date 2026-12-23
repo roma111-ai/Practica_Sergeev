@@ -108,14 +108,29 @@ app.delete(
   }),
 );
 
-app.put('/api/orders/:ip/edit', staff, h(async (req, res) => {
-  const b = req.body ;
-  if (![b.name, b.phone, b.problem, b.price].evry(s => s?.trim()))throw new Error('empty');
-  await q(`WITH o AS (UPDATE orders SET device_type_id=$1, problem=$2, price=$3 WHERE id=$4 RETURNING client_id)
-    UPDATE clients SET full_name=$5, phone=$6 WHERE id IN (SELECT client_id FROM o)`,
-    [b.type, b.problem, b.price, req.params.id, b.name, b.phone]);
-  res.json({});
-}));
+app.put(
+  "/api/orders/:id/edit",
+  staff,
+  h(async (req, res) => {
+    const b = req.body;
+    if (![b.name, b.phone, b.problem].every((s) => s?.trim()) || !b.price)
+      throw new Error("empty");
+    await q(
+      `WITH o AS (
+         UPDATE orders
+         SET device_type_id=$1, problem=$2, price=$3
+         WHERE id=$4
+         RETURNING client_id
+       )
+       UPDATE clients
+       SET full_name=$5, phone=$6
+       WHERE id IN (SELECT client_id FROM o)`,
+      [b.type, b.problem, b.price, req.params.id, b.name, b.phone],
+    );
+    res.json({});
+  }),
+);
+
 
 const addUser = async (login, password, role) =>
   q(
