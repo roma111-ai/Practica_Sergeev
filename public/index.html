@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сервисный центр</title>
+<style>
+    body {
+        font: 16px system-ui, sans-serif;
+        max-width: 960px;
+        margin: auto;
+        padding: 16px;
+        background: #f3f6f8;
+        color: #17252f
+    }
+
+    h1 {
+        border-bottom: 4px solid #0b7285
+    }
+
+    form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0
+    }
+
+    input,
+    select,
+    button {
+        font: inherit;
+        padding: 8px
+    }
+
+    button {
+        background: #0b7285;
+        color: #fff;
+        border: 0;
+        cursor: pointer
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff
+    }
+
+    td,
+    th {
+        padding: 8px;
+        border: 1px solid #cbd5dc;
+        text-align: left
+    }
+
+    .scroll {
+        overflow-x: auto
+    }
+</style>
+<h1>Сервисный центр</h1>
+<p id="msg" role="alert"></p>
+<form id="login"><input name="login" placeholder="Логин" required><input name="password" type="password"
+        placeholder="Пароль" required><button>Войти</button></form>
+<main id="app" hidden>
+    <button id="out">Выйти</button>
+    <h2>Новая заявка</h2>
+    <form id="order"><input name="name" placeholder="ФИО клиента" required><input name="phone" placeholder="Телефон"
+            required>
+        <select name="type"></select><input name="problem" placeholder="Неисправность" required>
+        <input name="hours" type="number" min="0" step="0.5" placeholder="Часы работы" required><input name="parts"
+            type="number" min="0" step="0.01" placeholder="Запчасти" required>
+        <label><input name="urgent" type="checkbox"> Срочно</label><button>Добавить заявку</button>
+    </form>
+    <h2>Заявки</h2>
+    <div class="scroll">
+        <table id="orders"></table>
+    </div>
+    <section id="adm">
+        <h2>Пользователи</h2>
+        <ul id="users"></ul>
+        <form id="user"><input name="login" placeholder="Логин" required><input name="password" type="password"
+                placeholder="Пароль" required>
+            <select name="role">
+                <option value="manager">Менеджер</option>
+                <option value="admin">Администратор</option>
+            </select><button>Добавить пользователя</button>
+        </form>
+    </section>
+</main>
+<script src="app.js"></script>
+
+</html>
