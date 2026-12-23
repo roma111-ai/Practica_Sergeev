@@ -78,7 +78,6 @@ app.post(
     if (![b.name, b.phone, b.problem].every((s) => s?.trim()))
       throw new Error("empty");
     const price = calcPrice(Number(b.hours), Number(b.parts), b.urgent);
-    // один запрос: клиент, заявка и история сохраняются вместе или не сохраняются совсем
     await q(
       `WITH c AS (INSERT INTO clients(full_name,phone) VALUES($1,$2) RETURNING id),
     o AS (INSERT INTO orders(client_id,device_type_id,problem,price) SELECT id,$3,$4,$5 FROM c RETURNING id,status_id)
@@ -108,6 +107,16 @@ app.delete(
     res.json({});
   }),
 );
+
+app.put('/api/orders/:ip/edit', staff, h(async (req, res) => {
+  const b = req.body ;
+  if (![b.name, b.phone, b.problem, b.price].evry(s => s?.trim()))throw new Error('empty');
+  await q(`WITH o AS (UPDATE orders SET device_type_id=$1, problem=$2, price=$3 WHERE id=$4 RETURNING client_id)
+    UPDATE clients SET full_name=$5, phone=$6 WHERE id IN (SELECT client_id FROM o)`,
+    [b.type, b.problem, b.price, req.params.id, b.name, b.phone]);
+  res.json({});
+}));
+
 const addUser = async (login, password, role) =>
   q(
     "INSERT INTO users(login,password_hash,role_id) SELECT $1,$2,id FROM roles WHERE name=$3 ON CONFLICT(login) DO NOTHING",
